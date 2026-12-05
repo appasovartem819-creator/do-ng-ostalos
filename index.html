@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -19,6 +18,19 @@
       text-align: center;
     }
     h1 { font-size: 2rem; margin-bottom: 20px; }
+    
+    /* Стили для выпадающего списка */
+    select {
+      padding: 10px 15px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 30px;
+      background-color: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
     #timer {
       display: flex;
       gap: 20px;
@@ -37,6 +49,22 @@
 </head>
 <body>
   <h1>🎄 До Нового года осталось 🎄</h1>
+  
+  <!-- Выпадающий список регионов -->
+  <select id="timezone">
+    <option value="3">Москва (UTC+3)</option>
+    <option value="2">Калининград (UTC+2)</option>
+    <option value="4">Самара (UTC+4)</option>
+    <option value="5">Екатеринбург (UTC+5)</option>
+    <option value="6">Омск (UTC+6)</option>
+    <option value="7">Красноярск (UTC+7)</option>
+    <option value="8">Иркутск (UTC+8)</option>
+    <option value="9">Якутск (UTC+9)</option>
+    <option value="10">Владивосток (UTC+10)</option>
+    <option value="11">Магадан (UTC+11)</option>
+    <option value="12">Камчатка (UTC+12)</option>
+  </select>
+
   <div id="timer">
     <div class="box"><div class="num" id="days">0</div><div class="label">дней</div></div>
     <div class="box"><div class="num" id="hours">0</div><div class="label">часов</div></div>
@@ -45,12 +73,31 @@
   </div>
 
   <script>
+    const timezoneSelect = document.getElementById('timezone');
+
     function updateTimer() {
+      // Получаем выбранное смещение (например, 3 для Москвы)
+      const offset = parseInt(timezoneSelect.value);
+      
+      // Получаем текущее время в UTC (всемирное время)
       const now = new Date();
-      let year = now.getFullYear();
-      let newYear = new Date(year + 1, 0, 1, 0, 0, 0); // 1 января следующего года
-      // Если Новый год ещё в этом году не наступил — считаем до текущего
-      // (если сегодня 31 декабря — всё равно до следующего)
+      const nowUTC = now.getTime() + (now.getTimezoneOffset() * 60000);
+      
+      // Преобразуем в выбранный часовой пояс
+      const nowInZone = new Date(nowUTC + (3600000 * offset));
+      
+      // Определяем год для Нового года
+      let year = nowInZone.getFullYear();
+      // Если в выбранном поясе уже 1 января 00:00, то считаем до следующего года
+      if (nowInZone.getMonth() === 0 && nowInZone.getDate() === 1 && nowInZone.getHours() === 0 && nowInZone.getMinutes() === 0) {
+          year += 1;
+      }
+      
+      // Создаем дату Нового года в этом часовом поясе
+      // Внимание: Date.UTC создает время по Гринвичу, поэтому вычитаем смещение
+      const newYear = new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0) - (offset * 3600000));
+      
+      // Считаем разницу между текущим временем и Новым годом
       const diff = newYear - now;
 
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -64,6 +111,8 @@
       document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
     }
 
+    // Обновляем таймер при загрузке и при смене региона
+    timezoneSelect.addEventListener('change', updateTimer);
     updateTimer();
     setInterval(updateTimer, 1000);
   </script>
