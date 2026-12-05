@@ -1,1 +1,71 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>До Нового года осталось</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      text-align: center;
+    }
+    h1 { font-size: 2rem; margin-bottom: 20px; }
+    #timer {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .box {
+      background: rgba(255,255,255,0.1);
+      padding: 20px 30px;
+      border-radius: 15px;
+      min-width: 100px;
+    }
+    .num { font-size: 3rem; font-weight: bold; }
+    .label { font-size: 0.9rem; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <h1>🎄 До Нового года осталось 🎄</h1>
+  <div id="timer">
+    <div class="box"><div class="num" id="days">0</div><div class="label">дней</div></div>
+    <div class="box"><div class="num" id="hours">0</div><div class="label">часов</div></div>
+    <div class="box"><div class="num" id="minutes">0</div><div class="label">минут</div></div>
+    <div class="box"><div class="num" id="seconds">0</div><div class="label">секунд</div></div>
+  </div>
+
+  <script>
+    function updateTimer() {
+      const now = new Date();
+      let year = now.getFullYear();
+      let newYear = new Date(year + 1, 0, 1, 0, 0, 0); // 1 января следующего года
+      // Если Новый год ещё в этом году не наступил — считаем до текущего
+      // (если сегодня 31 декабря — всё равно до следующего)
+      const diff = newYear - now;
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
