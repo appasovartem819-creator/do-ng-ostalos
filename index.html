@@ -19,7 +19,6 @@
     }
     h1 { font-size: 2rem; margin-bottom: 20px; }
     
-    /* Стили для выпадающего списка */
     select {
       padding: 10px 15px;
       font-size: 1rem;
@@ -51,12 +50,12 @@
 <body>
   <h1>🎄 До Нового года осталось 🎄</h1>
   
-  <!-- Выпадающий список регионов -->
   <select id="timezone">
+    <!-- Убрали слово selected, теперь по умолчанию выставляется местное время -->
     <option value="2">Калининград (UTC+2)</option>
     <option value="3">Москва (UTC+3)</option>
     <option value="4">Самара (UTC+4)</option>
-    <option value="5" selected>Тюмень (UTC+5)</option>
+    <option value="5">Тюмень (UTC+5)</option>
     <option value="5">Екатеринбург (UTC+5)</option>
     <option value="6">Омск (UTC+6)</option>
     <option value="7">Красноярск (UTC+7)</option>
@@ -78,27 +77,39 @@
     const timezoneSelect = document.getElementById('timezone');
 
     function updateTimer() {
-      // Получаем выбранное смещение (например, 5 для Тюмени)
-      const offset = parseInt(timezoneSelect.value);
+      let offset = parseInt(timezoneSelect.value);
       
-      // Получаем текущее время в UTC (всемирное время)
+      // Если пользователь еще ничего не выбрал (в самом начале)
+      // определяем его часовой пояс автоматически
+      if (isNaN(offset)) {
+          // Получаем смещение в минутах и переводим в часы (например, 300 минут = 5 часов)
+          offset = -(new Date().getTimezoneOffset() / 60);
+          
+          // Ставим этот пояс в выпадающий список, чтобы было видно
+          const options = timezoneSelect.options;
+          for (let i = 0; i < options.length; i++) {
+              if (parseInt(options[i].value) === offset) {
+                  timezoneSelect.selectedIndex = i;
+                  break;
+              }
+          }
+          // Если часовой пояс не совпал ни с одним в списке, ставим Москву (для примера)
+          if (isNaN(parseInt(timezoneSelect.value))) {
+              timezoneSelect.value = "3";
+              offset = 3;
+          }
+      }
+
       const now = new Date();
       const nowUTC = now.getTime() + (now.getTimezoneOffset() * 60000);
-      
-      // Преобразуем в выбранный часовой пояс
       const nowInZone = new Date(nowUTC + (3600000 * offset));
       
-      // Определяем год для Нового года
       let year = nowInZone.getFullYear();
-      // Если в выбранном поясе уже 1 января 00:00, то считаем до следующего года
       if (nowInZone.getMonth() === 0 && nowInZone.getDate() === 1 && nowInZone.getHours() === 0 && nowInZone.getMinutes() === 0) {
           year += 1;
       }
       
-      // Создаем дату Нового года в этом часовом поясе
       const newYear = new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0) - (offset * 3600000));
-      
-      // Считаем разницу между текущим временем и Новым годом
       const diff = newYear - now;
 
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -112,8 +123,12 @@
       document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
     }
 
-    // Обновляем таймер при загрузке и при смене региона
-    timezoneSelect.addEventListener('change', updateTimer);
+    // При смене города вручную — пересчитываем
+    timezoneSelect.addEventListener('change', function() {
+        updateTimer();
+    });
+
+    // Запускаем таймер
     updateTimer();
     setInterval(updateTimer, 1000);
   </script>
